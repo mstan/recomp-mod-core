@@ -42,6 +42,14 @@ execution. `ram` and `cartridge` are both valid writable engine spaces. The core
 never patches disk images. `rmod_commit` hashes the original image through a
 bounded streaming buffer, without opening it for writing.
 
+Engine adapters must accept guarded patches to loaded code as well as data;
+overlap with compiled code alone is not grounds for refusal. After a `write`
+callback returns success, subsequent guest execution must observe the modified
+bytes, for example by invalidating compiled mappings and dispatching affected
+code to an interpreter. If the engine cannot make the change effective in the
+selected execution mode, the transaction must fail and roll back. Original game
+files remain read-only.
+
 ## Build
 
 ```sh
