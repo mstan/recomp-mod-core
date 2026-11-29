@@ -89,3 +89,27 @@ C-only source consumers may include `cmake/RecompModHash.cmake` directly.
 The package target links the same implementation. Complete input blocks are
 processed directly; only partial blocks require staging. Optional native crypto
 provider selection and media/file traversal remain consumer extensions.
+
+## Used by
+
+Public repositories that pin this core as a submodule today:
+
+- [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp) — Sony PlayStation
+- [snesrecomp](https://github.com/RetroPortingToolKit/snesrecomp) — Super Nintendo
+- [cdirecomp](https://github.com/mstan/cdirecomp) — Philips CD-i
+- [gbarecomp](https://github.com/mstan/gbarecomp) — Game Boy Advance
+- [gbcllr](https://github.com/mstan/gbcllr) — Game Boy / Game Boy Color
+- [nesrecomp](https://github.com/mstan/nesrecomp) — NES
+- [segagenesisrecomp](https://github.com/mstan/segagenesisrecomp) — Sega Genesis / Mega Drive
+- [smsggrecomp](https://github.com/mstan/smsggrecomp) — Sega Master System / Game Gear
+- [vbrecomp](https://github.com/mstan/vbrecomp) — Virtual Boy
+
+---
+
+<p align="center">
+  <sub><b>R.A.I.D. — Retro AI Development</b> · a Discord for AI-assisted retro reverse-engineering, decomp &amp; recomp</sub>
+</p>
+
+<p align="center">
+  <a href="https://discord.gg/Ad9BwSzctP"><img src=".github/raid-discord.png" alt="Join the Retro AI Development (R.A.I.D.) Discord" width="200"></a>
+</p>
