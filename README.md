@@ -14,6 +14,10 @@ requirements use `requires = "package/feature, other/feature"`; commit rejects
 unsatisfied requirements. Selection is explicit rather than automatically enabling
 dependencies.
 
+Reimporting identical contents at an installed id/version succeeds without
+replacing files or resetting feature choices. Different or invalid contents at
+the same version are rejected; installed files are preserved.
+
 Opaque contexts own catalogs, selections and trusted-plugin registrations.
 Different contexts can run on different threads; serialize calls on one context.
 Only statically registered callbacks can be selected by a package. Host-side
