@@ -37,7 +37,13 @@ int main(int argc,char** argv){
     CHECK(rmod_register_plugin(context,"base.plugin","video.renderer",plugin));
     CHECK(rmod_register_plugin(context,"conflict.plugin","video.renderer",other_plugin));
     CHECK(install("base"));CHECK(install("dependent"));CHECK(install("conflict"));
-    CHECK(!install("base"));CHECK(!install("traversal"));CHECK(!install("invalid"));CHECK(!install("corrupt"));
+    CHECK(install("base")); // Exact reinstall is a no-op.
+    const auto installed_asset=root/"catalog/packages/base/1/assets/note.txt";
+    { std::ofstream edit(installed_asset);edit<<"local edit"; }
+    CHECK(!install("base")); // Never overwrite different bytes at the same version.
+    { std::ifstream in(installed_asset);std::string text;std::getline(in,text);CHECK(text=="local edit"); }
+    { std::ofstream restore(installed_asset);restore<<"portable content"; }
+    CHECK(!install("traversal"));CHECK(!install("invalid"));CHECK(!install("corrupt"));
     CHECK(rmod_feature_count(context)==3);rmod_feature_info info{};CHECK(rmod_feature_at(context,0,&info));CHECK(!rmod_feature_at(context,3,&info));
     CHECK(install("resource"));CHECK(rmod_enable(context,"resource","main",1));
     CHECK(!rmod_commit(context,original.c_str()));

@@ -38,6 +38,7 @@
 namespace fs = std::filesystem;
 
 namespace RecompMod {
+static bool identity_content(const fs::path&, std::vector<uint8_t>&, std::string*);
 namespace {
 
 constexpr uint64_t kMaxArchiveBytes = 256ull * 1024ull * 1024ull;
@@ -1588,9 +1589,19 @@ bool install_archive(Runtime& runtime, const fs::path& archive,
         cleanup(); set_error(error, "package destination escapes the catalog"); return false;
     }
     if (fs::exists(destination)) {
+        std::vector<uint8_t> installed_content, incoming_content;
+        const bool identical = !is_link(destination) &&
+            identity_content(destination, installed_content, error) &&
+            identity_content(staging, incoming_content, error) &&
+            installed_content == incoming_content;
         cleanup();
+        if (identical) {
+            if (installed_id) *installed_id = package.id;
+            if (installed_version) *installed_version = package.version;
+            return true;
+        }
         set_error(error, package.id + " " + package.version +
-                         " is already installed");
+                         " is already installed with different or invalid contents");
         return false;
     }
     fs::create_directories(destination.parent_path(), ec);
