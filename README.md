@@ -23,6 +23,14 @@ Different contexts can run on different threads; serialize calls on one context.
 Only statically registered callbacks can be selected by a package. Host-side
 activation callbacks can inspect the selected options/assets/resources.
 
+Launchers can enumerate installed features with `rmod_feature_at`, then query
+their package labels and option/resource counts with `rmod_feature_details_get`.
+`rmod_option_at`, `rmod_choice_at` and `rmod_resource_at` expose the selected
+package's validated descriptions, limits, choices and staged values. These
+read-only queries do not persist settings or activate plugins. Returned strings
+remain borrowed until a catalog or selection mutation on that context. The
+queries are additive; existing C API structures and entry points are unchanged.
+
 Engines with richer manifests can keep their format and system-specific resource
 or hook logic as extensions. After validating selection, original-image identity
 and resource contents, they bind their resolved SHA-256 plan with `rmod_bind_plan`

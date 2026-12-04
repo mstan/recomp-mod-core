@@ -50,6 +50,58 @@ typedef struct rmod_feature_info {
 /* Borrowed strings remain valid until a catalog mutation. */
 size_t rmod_feature_count(rmod_context*);
 int rmod_feature_at(rmod_context*, size_t index, rmod_feature_info*);
+
+/* Additive launcher queries. No existing ABI structure changes. All returned
+ * strings are borrowed until the next catalog/selection mutation on this
+ * context. Queries do not persist or change selections or activate plugins. */
+#define RMOD_CATALOG_QUERY_API 1
+typedef struct rmod_feature_details {
+    const char* package_name;
+    const char* package_version;
+    const char* author;
+    const char* group;
+    const char* channel;
+    size_t option_count;
+    size_t resource_count;
+} rmod_feature_details;
+typedef enum rmod_option_type {
+    RMOD_OPTION_BOOLEAN = 0, RMOD_OPTION_CHOICE = 1, RMOD_OPTION_INTEGER = 2
+} rmod_option_type;
+typedef struct rmod_option_info {
+    const char* id;
+    const char* label;
+    const char* description;
+    const char* group;
+    rmod_option_type type;
+    const char* value;
+    const char* default_value;
+    int64_t min_value, max_value, step;
+    size_t choice_count;
+} rmod_option_info;
+typedef struct rmod_choice_info {
+    const char* value;
+    const char* label;
+} rmod_choice_info;
+typedef struct rmod_resource_info {
+    const char* id;
+    const char* label;
+    const char* description;
+    const char* format;
+    const char* sha256;
+    const char* file_patterns;
+    const char* file_description;
+    const char* selected_path;
+    uint64_t size;
+    int required;
+} rmod_resource_info;
+int rmod_feature_details_get(rmod_context*, const char* package, const char* feature,
+                              rmod_feature_details*);
+int rmod_option_at(rmod_context*, const char* package, const char* feature,
+                    size_t index, rmod_option_info*);
+int rmod_choice_at(rmod_context*, const char* package, const char* feature,
+                    const char* option, size_t index, rmod_choice_info*);
+int rmod_resource_at(rmod_context*, const char* package, const char* feature,
+                      size_t index, rmod_resource_info*);
 typedef struct rmod_diagnostic_info {
     const char* package_id;
     const char* feature_id;
