@@ -1967,6 +1967,71 @@ extern "C" int rmod_feature_at(rmod_context* c,size_t n,rmod_feature_info* out) 
     });
 }
 extern "C" size_t rmod_diagnostic_count(rmod_context* c) { return c?c->runtime.validation.diagnostics.size():0; }
+namespace {
+const RecompMod::FeatureSelection* queried_selection(const rmod_context* c,
+                                                      const std::string& p,const std::string& f) {
+    const auto package=c->runtime.selections.find(p);
+    if(package==c->runtime.selections.end())return nullptr;
+    const auto feature=package->second.features.find(f);
+    return feature==package->second.features.end()?nullptr:&feature->second;
+}
+}
+extern "C" int rmod_feature_details_get(rmod_context* c,const char* p,const char* f,rmod_feature_details* out) {
+    return context_call(c,[&]{
+        if(!p||!f||!out)return 0;
+        const auto* package=RecompMod::selected_package(c->runtime,p);
+        const auto* feature=package?RecompMod::find_feature(*package,f):nullptr;
+        if(!feature)return 0;
+        size_t options=0,resources=0;
+        for(const auto& o:package->options)if(o.feature_id==f)++options;
+        for(const auto& r:package->resources)if(r.feature_id==f)++resources;
+        *out={package->name.c_str(),package->version.c_str(),package->author.c_str(),
+              feature->group.c_str(),feature->channel.c_str(),options,resources};return 1;
+    });
+}
+extern "C" int rmod_option_at(rmod_context* c,const char* p,const char* f,size_t n,rmod_option_info* out) {
+    return context_call(c,[&]{
+        if(!p||!f||!out)return 0;
+        const auto* package=RecompMod::selected_package(c->runtime,p);
+        if(!package||!RecompMod::find_feature(*package,f))return 0;
+        for(const auto& o:package->options)if(o.feature_id==f&&n--==0) {
+            const char* value=o.default_value.c_str();
+            if(const auto* selection=queried_selection(c,p,f)) {
+                const auto found=selection->values.find(o.id);
+                if(found!=selection->values.end())value=found->second.c_str();
+            }
+            const auto type=o.type==RecompMod::OptionType::Boolean?RMOD_OPTION_BOOLEAN:
+                o.type==RecompMod::OptionType::Choice?RMOD_OPTION_CHOICE:RMOD_OPTION_INTEGER;
+            *out={o.id.c_str(),o.label.c_str(),o.description.c_str(),o.group.c_str(),type,value,
+                  o.default_value.c_str(),o.min_value,o.max_value,o.step,o.choices.size()};return 1;
+        }return 0;
+    });
+}
+extern "C" int rmod_choice_at(rmod_context* c,const char* p,const char* f,const char* id,size_t n,rmod_choice_info* out) {
+    return context_call(c,[&]{
+        if(!p||!f||!id||!out)return 0;
+        const auto* package=RecompMod::selected_package(c->runtime,p);
+        const auto* o=package?RecompMod::find_option(*package,f,id):nullptr;
+        if(!o||n>=o->choices.size())return 0;
+        const auto& choice=o->choices[n];*out={choice.value.c_str(),choice.label.c_str()};return 1;
+    });
+}
+extern "C" int rmod_resource_at(rmod_context* c,const char* p,const char* f,size_t n,rmod_resource_info* out) {
+    return context_call(c,[&]{
+        if(!p||!f||!out)return 0;
+        const auto* package=RecompMod::selected_package(c->runtime,p);
+        if(!package||!RecompMod::find_feature(*package,f))return 0;
+        for(const auto& r:package->resources)if(r.feature_id==f&&n--==0) {
+            const char* path="";
+            if(const auto* selection=queried_selection(c,p,f)) {
+                const auto found=selection->resources.find(r.id);
+                if(found!=selection->resources.end())path=found->second.c_str();
+            }
+            *out={r.id.c_str(),r.label.c_str(),r.description.c_str(),r.format.c_str(),r.sha256.c_str(),
+                  r.file_patterns.c_str(),r.file_description.c_str(),path,r.size,r.required?1:0};return 1;
+        }return 0;
+    });
+}
 extern "C" int rmod_diagnostic_at(rmod_context* c,size_t n,rmod_diagnostic_info* out) {
     if(!c||!out||n>=c->runtime.validation.diagnostics.size())return 0;
     const auto& d=c->runtime.validation.diagnostics[n];
